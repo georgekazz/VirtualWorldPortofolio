@@ -7,6 +7,7 @@
     <title>Admin Dashboard | AR_edutainment</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="icon" href="../img/logo-img.png" type="image/x-icon">
 </head>
 
 <body class="bg-gray-900 text-white min-h-screen flex flex-col">
@@ -26,7 +27,6 @@
 
         <h1 class="text-4xl font-bold mb-8 text-purple-400 text-center">Διαχείριση Έργων</h1>
 
-        <!-- Κουμπί που ανοίγει το modal -->
         <div class="max-w-4xl mx-auto mb-10 text-center">
             <button id="openModalBtn"
                 class="bg-purple-600 hover:bg-purple-700 transition text-white font-semibold py-3 px-8 rounded-md">
@@ -38,7 +38,6 @@
         <div id="projectModal"
             class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden px-4 py-10">
             <div class="bg-gray-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto relative p-6">
-                <!-- Κουμπί κλεισίματος -->
                 <button id="closeModalBtn"
                     class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl font-bold">&times;</button>
 
@@ -82,18 +81,19 @@
                     </div>
 
                     <div>
-                        <label for="links" class="block mb-1 font-medium text-gray-300">Σύνδεσμοι (π.χ. GitHub, Live
-                            Site)</label>
+                        <label for="links" class="block mb-1 font-medium text-gray-300">
+                            Σύνδεσμοι (π.χ. GitHub, Live Site)
+                        </label>
                         <div id="linkInputsWrapper" class="space-y-2">
-                            <input type="text" name="links[]"
-                                class="w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-white focus:outline-none focus:border-purple-500"
+                            <input type="text" name="links[]" class="w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-white 
+                                    focus:outline-none focus:border-purple-500"
                                 placeholder="Π.χ. https://github.com/username/project">
                         </div>
+
                         <button type="button" id="addLinkBtn"
                             class="mt-2 bg-gray-700 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition">
                             + Προσθήκη Συνδέσμου
                         </button>
-
                     </div>
 
                     <div class="space-y-4">
@@ -165,7 +165,6 @@
             </div>
         </div>
 
-        <!-- JavaScript για το modal -->
         <script>
             const openModalBtn = document.getElementById('openModalBtn');
             const closeModalBtn = document.getElementById('closeModalBtn');
@@ -189,15 +188,26 @@
             const linkInputsWrapper = document.getElementById('linkInputsWrapper');
 
             addLinkBtn.addEventListener('click', () => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex space-x-2';
+
                 const newInput = document.createElement('input');
                 newInput.type = 'text';
                 newInput.name = 'links[]';
                 newInput.placeholder = 'Π.χ. https://github.com/username/project';
                 newInput.className = 'w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-white focus:outline-none focus:border-purple-500';
-                linkInputsWrapper.appendChild(newInput);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.textContent = '−';
+                removeBtn.className = 'bg-red-600 text-white px-3 rounded-md hover:bg-red-500 transition';
+                removeBtn.addEventListener('click', () => wrapper.remove());
+
+                wrapper.appendChild(newInput);
+                wrapper.appendChild(removeBtn);
+                linkInputsWrapper.appendChild(wrapper);
             });
         </script>
-
 
         <!-- Λίστα projects -->
         <section class="max-w-6xl mx-auto">
@@ -226,7 +236,6 @@
                     <!-- csrf token -->
                     @csrf
 
-                    <!-- Προβολή επιτυχίας -->
                     @if(session('success'))
                         <div class="mb-4 p-3 bg-green-600 text-white rounded">
                             {{ session('success') }}
@@ -264,7 +273,6 @@
                         @endforelse
                     </tbody>
 
-                    <!-- Pagination links -->
                     <div class="mt-6">
                         {{ $projects->links() }}
                     </div>

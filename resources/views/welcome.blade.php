@@ -7,17 +7,10 @@
     <title>AR_edutainment</title>
     <link rel="icon" href="./img/logo-img.png" type="image/x-icon">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-
-    <!-- Font -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Three.js CDN -->
     <script src="https://unpkg.com/three@0.157.0/build/three.min.js"></script>
-
     <style>
         body {
             font-family: 'Instrument Sans', sans-serif;
@@ -88,11 +81,13 @@
             Καλώς ήρθες στο <span class="text-purple-400">AR_edutainment</span>
         </h1>
         <p class="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mb-6 leading-relaxed">
-            Εδώ θα βρείτε τα έργα Επαυξημένης Πραγματικότητας που έχουν υλοποιηθεί μέχρι σήμερα στα πλαίσια Πτυχιακών/Διπλωματικών. Όλη αυτή τη δημιουργική προσπάθεια επιμελείται ο καθηγητής <b>Ευκλείδης Κεραμόπουλος. </b> </p>
-        <a href="./projects"
+            Εδώ θα βρείτε τα έργα Επαυξημένης Πραγματικότητας που έχουν υλοποιηθεί μέχρι σήμερα στα πλαίσια
+            Πτυχιακών/Διπλωματικών. Όλη αυτή τη δημιουργική προσπάθεια επιμελείται ο καθηγητής <b>Ευκλείδης
+                Κεραμόπουλος. </b> </p>
+        <button id="openProjectsModal"
             class="bg-purple-600 hover:bg-purple-700 transition px-6 py-3 rounded-xl text-white shadow-lg text-sm sm:text-base md:text-lg">
-            Δείτε τα Projects
-        </a>
+            Σχετικά
+        </button>
     </div>
     <!-- Floating Button -->
     <div id="floatingBtn"
@@ -101,15 +96,97 @@
     </div>
 
     <!-- Modal -->
-    <div id="infoModal"
-        class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div id="infoModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
         <div class="bg-gray-800 text-white rounded-lg p-6 max-w-md shadow-2xl relative">
             <button onclick="toggleModal()" class="absolute top-2 right-3 text-white text-2xl">&times;</button>
             <h2 class="text-xl font-bold mb-4">Σχετικά με αυτό το site</h2>
             <p class="text-gray-300 leading-relaxed">
                 <b>Το site δημιουργήθηκε από τον Γιώργο-Χριστόφορο Καζλάρη με Laravel, Tailwind CSS.</b><br>
-                Στόχος της πλατφόρμας είναι η φιλοξενία εφαρμογών Επαυξημένης Πραγματικότητας (AR), οι οποίες έχουν υλοποιηθεί στο πλαίσιο Πτυχιακών και Διπλωματικών εργασιών, υπό την επίβλεψη του Καθηγητή Ευκλείδη Κεραμόπουλου.
+                Στόχος της πλατφόρμας είναι η φιλοξενία εφαρμογών Επαυξημένης Πραγματικότητας (AR), οι οποίες έχουν
+                υλοποιηθεί στο πλαίσιο Πτυχιακών και Διπλωματικών εργασιών, υπό την επίβλεψη του Καθηγητή Ευκλείδη
+                Κεραμόπουλου.
             </p>
+        </div>
+    </div>
+
+    <!-- Modal Σχετικά-->
+    <div id="projectsModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+
+        <div class="bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full relative text-white overflow-hidden">
+            
+            <button id="closeProjectsModal"
+                class="absolute top-3 right-3 text-gray-400 hover:text-white text-3xl font-bold">
+                &times;
+            </button>
+
+            <div class="p-6 border-b border-gray-700">
+                <h2 class="text-2xl font-bold text-purple-400 text-center">
+                    Τι είναι το AREdutainment;
+                </h2>
+            </div>
+
+            <div class="p-6 max-h-[70vh] overflow-y-auto text-gray-300 leading-relaxed space-y-4">
+                <p>
+                    Η <strong>AREdutainment (Augmented Reality Educational Entertainment)</strong> είναι
+                    μία μεθοδολογία, όπου χρησιμοποιείται η επαυξημένη πραγματικότητα για
+                    τη διδασκαλία ενός αντικειμένου με παιγνιώδη τρόπο. Ο στόχος της
+                    συγκεκριμένης μεθοδολογίας είναι να επαυξήσει το εκπαιδευτικό σχολικό
+                    υλικό με τη χρήση της επαυξημένης πραγματικότητας και να
+                    βελτιώσει/αυξήσει τη συμμετοχικότητα του μαθητή στην εκπαιδευτική
+                    διαδικασία μέσα από διαδραστικά παιχνίδια, τα οποία δεν ξεφεύγουν από
+                    την ύλη του μαθήματος.
+                </p>
+
+                <p>
+                    Στο ερευνητικό εργαστήριο <strong>Διαχείρισης Πληροφορίας και Μηχανικής
+                        Λογισμικού</strong> του Τμήματος Μηχανικών Πληροφορικής και Ηλεκτρονικών
+                    Συστημάτων, του <strong>Διεθνούς Πανεπιστημίου της Ελλάδας</strong>, γίνεται
+                    συστηματική έρευνα για το συγκεκριμένο αντικείμενο με συντονιστή τον
+                    Αναπληρωτή Καθηγητή <strong>Κεραμόπουλο Ευκλείδη</strong>. Τα πρώτα αποτελέσματα αυτής
+                    της έρευνας είναι η δημιουργία εφαρμογών AREdutainment για διάφορα
+                    μαθήματα του δημοτικού και του γυμνασίου, καθώς και τρεις δημοσιεύσεις
+                    σε διεθνή περιοδικά.
+                </p>
+
+                <p>
+                    Οι εφαρμογές είναι ειδικά σχεδιασμένες και εστιάζουν στη
+                    διαδραστικότητα και την παροχή κατάλληλης ανατροφοδότησης προς τους
+                    μαθητές ανάλογα με την ηλικία τους. Ο εκπαιδευτικός έχει τη δυνατότητα
+                    να εντάξει στη διδασκαλία του μαθήματος μία καινοτόμο μέθοδο
+                    διδασκαλίας, η οποία θα τονώσει το ενδιαφέρον των μαθητών και θα τους
+                    βοηθήσει να κατανοήσουν πολύπλοκα φαινόμενα και έννοιες των μαθημάτων
+                    που διδάσκει.
+                </p>
+
+                <p>
+                    Η χρήση των εφαρμογών μέσα στην τάξη γίνεται μέσω
+                    <strong>φορητών συσκευών</strong> που μπορούν να χρησιμοποιηθούν ατομικά από τους
+                    μαθητές αλλά και σε μικρές ομάδες, ενισχύοντας τη συνεργασία και την
+                    ανταλλαγή απόψεων και παρέχοντας έτσι κίνητρα για μάθηση.
+                </p>
+
+                <p>
+                    Η χρήση φορητών συσκευών (<em>smartphone</em> ή <em>tablet</em>) σε συνδυασμό με
+                    την εφαρμογή επαυξημένης πραγματικότητας στοχεύει σε καλύτερα
+                    μαθησιακά αποτελέσματα σε σύγκριση με τη συμβατική διδασκαλία.
+                    Αυτό προκύπτει από το γεγονός ότι η παραστατικότητα των εφαρμογών,
+                    η οπτικοποίηση της γνώσης και η διάδραση, έχουν θετικά μαθησιακά
+                    αποτελέσματα, αφού δημιουργούν ένα ελκυστικό περιβάλλον μάθησης λόγω
+                    του συνδυασμού εικόνας και ήχου.
+                </p>
+
+                <p>
+                    Έτσι, οι μαθητές αποκτούν μεγαλύτερη αυτονομία και ελέγχουν καλύτερα
+                    τη μαθησιακή διαδικασία ακολουθώντας τους ρυθμούς τους.
+                </p>
+                <div class="mt-6 text-right">
+                    <a href="./projects"
+                        class="bg-purple-600 hover:bg-purple-700 transition px-5 py-2 rounded-lg text-white text-sm">
+                        Μετάβαση στη Σελίδα Projects →
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -159,6 +236,32 @@
         function toggleModal() {
             modal.classList.toggle('hidden');
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const openBtn = document.getElementById('openProjectsModal');
+            const closeBtn = document.getElementById('closeProjectsModal');
+            const modal = document.getElementById('projectsModal');
+
+            openBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
     </script>
 
     <script>
@@ -217,7 +320,7 @@
         });
     </script>
     <script>
-        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+        document.getElementById('mobile-menu-button').addEventListener('click', function () {
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
         });

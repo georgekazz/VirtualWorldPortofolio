@@ -38,8 +38,9 @@
                 </div>
             @endif
 
-            <p class="text-gray-300 text-lg leading-relaxed mb-8 text-justify">{{ $project->full_description }}</p>
-
+            <p class="text-gray-300 text-base sm:text-lg leading-relaxed mb-8 text-left sm:text-justify break-words">
+                {{ $project->full_description }}
+            </p>
             @php
                 $screenshots = json_decode($project->screenshots, true) ?? [];
                 $links = is_string($project->links) ? json_decode($project->links, true) : $project->links;
