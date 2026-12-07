@@ -6,109 +6,133 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminProjectController extends Controller
 {
+    public const EDUCATION_LEVELS = ['Δημοτικό', 'Γυμνάσιο', 'Λύκειο', 'Ανώτατη Εκπαίδευση'];
+    public const CLASS_LEVELS = ["Α'", "Β'", "Γ'", "Δ'", "Ε'", "ΣΤ'"];
+    public const PROJECT_TYPES = ['Πτυχιακή', 'Διπλωματική', 'Διδακτορικό', 'Άλλο'];
+
+    // Μέγιστο μέγεθος ανά αρχείο σε KB (500 MB)
+    private const MAX_FILE_KB = 512000;
+
     public function index()
     {
-        $projects = Project::orderBy('created_at', 'desc')->paginate(12);
+        $projects = Project::withCount('files')->latest()->paginate(10);
+
         return view('admin.dashboard', compact('projects'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'short_description' => 'required|string|max:500',
-            'full_description' => 'required|string',
-            'thumbnail' => 'required|image|max:4096',  // Μέγιστο 4MB
-            'screenshots.*' => 'nullable|image|max:4096', // Μέχρι 4MB ανά εικόνα
-            'links' => 'nullable|array',
-            'links.*' => 'nullable|url|max:1000',
-            'education_level' => 'nullable|string',
-            'class_level' => 'nullable|string',
-            'year' => 'nullable|integer|min:2012|max:' . date('Y'),
-            'project_type' => 'nullable|string',
-        ]);
+        $data = $this->validated($request, true);
 
-        $thumbnailPath = $request->file('thumbnail')->store('projects/thumbnails', 'public');
+        $data['thumbnail'] = $request->file('thumbnail')->store('thumbnails', 'public');
+        $data['screenshots'] = $this->storeScreenshots($request);
 
-        $screenshotsPaths = [];
-        if ($request->hasFile('screenshots')) {
-            foreach ($request->file('screenshots') as $file) {
-                $screenshotsPaths[] = $file->store('projects/screenshots', 'public');
-            }
-        }
+        $project = Project::create($data);
+        $this->storeFiles($request, $project);
 
-        $project = Project::create([
-            'title' => $request->title,
-            'short_description' => $request->short_description,
-            'full_description' => $request->full_description,
-            'thumbnail' => $thumbnailPath,
-            'screenshots' => json_encode($screenshotsPaths),
-            'links' => json_encode(array_filter($request->input('links'))),
-            'education_level' => $request->input('education_level'),
-            'class_level' => $request->input('class_level'),
-            'year' => $request->input('year'),
-            'project_type' => $request->input('project_type'),
-        ]);
-
-        return redirect()->route('admin.dashboard')->with('success', 'Το project αποθηκεύτηκε επιτυχώς!');
-    }
-
-    public function destroy(Project $project)
-    {
-        $project->delete();
-
-        return redirect()->route('admin.dashboard')->with('success', 'Το project διαγράφηκε επιτυχώς!');
+        return redirect()->route('admin.dashboard')->with('success', 'Το project αποθηκεύτηκε.');
     }
 
     public function edit(Project $project)
     {
-        return view('admin.edit', compact('project'));
+        $project->load('files');
+
+        return view('admin.projects.edit', compact('project'));
     }
 
     public function update(Request $request, Project $project)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'short_description' => 'required|string|max:500',
-            'full_description' => 'required|string',
-            'thumbnail' => 'nullable|image|max:2048',
-            'screenshots.*' => 'nullable|image|max:4096',
-            'links' => 'nullable|array',
-            'links.*' => 'nullable|url|max:1000',
-            'education_level' => 'nullable|string',
-            'class_level' => 'nullable|string',
-            'year' => 'nullable|integer|min:2012|max:' . date('Y'),
-            'project_type' => 'nullable|string',
-        ]);
+        $data = $this->validated($request, false);
 
         if ($request->hasFile('thumbnail')) {
-            $thumbnailPath = $request->file('thumbnail')->store('projects/thumbnails', 'public');
-            $project->thumbnail = $thumbnailPath;
-        }
-
-        if ($request->hasFile('screenshots')) {
-            $screenshotsPaths = [];
-            foreach ($request->file('screenshots') as $file) {
-                $screenshotsPaths[] = $file->store('projects/screenshots', 'public');
+            if ($project->thumbnail) {
+                Storage::disk('public')->delete($project->thumbnail);
             }
-            $project->screenshots = json_encode($screenshotsPaths);
+            $data['thumbnail'] = $request->file('thumbnail')->store('thumbnails', 'public');
+        } else {
+            unset($data['thumbnail']);
         }
 
-        $project->title = $request->title;
-        $project->short_description = $request->short_description;
-        $project->full_description = $request->full_description;
-        $project->links = json_encode(array_filter($request->input('links')));
-        $project->education_level = $request->education_level;
-        $project->class_level = $request->class_level;
-        $project->year = $request->year;
-        $project->project_type = $request->project_type;
+        // Διαγράφονται μόνο screenshots που ανήκουν σε αυτό το project
+        $remove = array_intersect($request->input('remove_screenshots', []), $project->screenshots);
+        Storage::disk('public')->delete($remove);
+        $data['screenshots'] = array_merge(
+            array_diff($project->screenshots, $remove),
+            $this->storeScreenshots($request)
+        );
 
-        $project->save();
+        $project->update($data);
 
-        return redirect()->route('admin.dashboard')->with('success', 'Το project ενημερώθηκε επιτυχώς!');
+        foreach ($project->files()->whereIn('id', $request->input('remove_files', []))->get() as $file) {
+            Storage::disk('local')->delete($file->path);
+            $file->delete();
+        }
+        $this->storeFiles($request, $project);
+
+        return redirect()->route('admin.dashboard')->with('success', 'Οι αλλαγές αποθηκεύτηκαν.');
+    }
+
+    public function destroy(Project $project)
+    {
+        Storage::disk('public')->delete(array_filter([$project->thumbnail, ...$project->screenshots]));
+        Storage::disk('local')->delete($project->files()->pluck('path')->all());
+        $project->delete();
+
+        return redirect()->route('admin.dashboard')->with('success', 'Το project διαγράφηκε.');
+    }
+
+    private function validated(Request $request, bool $creating): array
+    {
+        // Αφαίρεση κενών πεδίων συνδέσμων πριν τον έλεγχο
+        $request->merge(['links' => array_values(array_filter((array) $request->input('links', [])))]);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'author_first_name' => ['required', 'string', 'max:255'],
+            'author_last_name' => ['required', 'string', 'max:255'],
+            'short_description' => ['required', 'string', 'max:500'],
+            'full_description' => ['required', 'string'],
+            'thumbnail' => [$creating ? 'required' : 'nullable', 'image', 'max:4096'],
+            'screenshots.*' => ['image', 'max:4096'],
+            'links' => ['array'],
+            'links.*' => ['url:http,https', 'max:2000'],
+            'files.*' => ['file', 'extensions:zip,rar,7z,apk,pdf,doc,docx,ppt,pptx,mp4', 'max:' . self::MAX_FILE_KB],
+            'education_level' => ['nullable', Rule::in(self::EDUCATION_LEVELS)],
+            'class_level' => ['nullable', Rule::in(self::CLASS_LEVELS)],
+            'year' => ['nullable', 'integer', 'between:2012,' . date('Y')],
+            'project_type' => ['nullable', Rule::in(self::PROJECT_TYPES)],
+        ]);
+
+        unset($data['files'], $data['screenshots']);
+        $data['links'] = $request->input('links');
+
+        return $data;
+    }
+
+    private function storeScreenshots(Request $request): array
+    {
+        return array_map(
+            fn ($image) => $image->store('screenshots', 'public'),
+            $request->file('screenshots', [])
+        );
+    }
+
+    private function storeFiles(Request $request, Project $project): void
+    {
+        foreach ($request->file('files', []) as $upload) {
+            // Τυχαίο όνομα στον δίσκο, το αρχικό όνομα κρατιέται για τη λήψη
+            $name = $upload->hashName();
+            $name = pathinfo($name, PATHINFO_FILENAME) . '.' . strtolower($upload->getClientOriginalExtension());
+
+            $project->files()->create([
+                'original_name' => $upload->getClientOriginalName(),
+                'path' => $upload->storeAs('project-files/' . $project->id, $name, 'local'),
+                'size' => $upload->getSize(),
+            ]);
+        }
     }
 }

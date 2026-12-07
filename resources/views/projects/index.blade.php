@@ -1,280 +1,99 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@extends('layouts.app')
+@section('title', 'Projects | AR_edutainment')
 
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Projects | AR_edutainment</title>
+@section('content')
+<h1 class="text-3xl sm:text-4xl font-bold text-center text-purple-400 mb-8">Projects</h1>
 
-    <link rel="preconnect" href="https://fonts.bunny.net" />
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
-    <link rel="icon" href="./img/logo-img.png" type="image/x-icon">
-    <script src="https://cdn.tailwindcss.com"></script>
+<label for="searchInput" class="sr-only">Αναζήτηση</label>
+<input type="search" id="searchInput" placeholder="Αναζήτηση με τίτλο ή όνομα φοιτητή..."
+       class="block w-full max-w-xl mx-auto rounded-xl border border-white/10 bg-slate-900 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
 
-    <style>
-        body {
-            font-family: 'Instrument Sans', sans-serif;
-            background-color: #1a202c;
-            color: white;
-        }
-
-        #scroll-line::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.3);
-            height: 0%;
-            transition: height 0.2s ease-out;
-        }
-
-        #scroll-line.pulse {
-            animation: pulseGlow 2s infinite ease-in-out;
-        }
-
-        @keyframes pulseGlow {
-
-            0%,
-            100% {
-                opacity: 0.6;
-            }
-
-            50% {
-                opacity: 1;
-            }
-        }
-    </style>
-</head>
-<div id="scroll-line" class="fixed left-0 top-0 h-full w-1 bg-gradient-to-b from-purple-500 to-fuchsia-500 opacity-70 transition-opacity duration-500 z-40"></div>
-
-<body class="min-h-screen relative bg-gray-900 text-white">
-    <!-- Navigation Bar -->
-    <header class="fixed top-0 left-0 w-full z-20 backdrop-blur-md bg-black/40 border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex-shrink-0">
-                    <a href="./" class="text-xl font-semibold text-white hover:text-purple-400 transition">
-                        AR_edutainment
-                    </a>
-                </div>
-                <nav class="hidden md:flex space-x-8">
-                    <a href="./" class="text-gray-300 hover:text-white transition">Αρχική</a>
-                    <a href="#" class="text-gray-300 hover:text-white transition">Projects</a>
-                    <a href="./contact" class="text-gray-300 hover:text-white transition">Ομάδα</a>
-                    <a href="./about" class="text-gray-300 hover:text-white transition">Σχετικά</a>
-                </nav>
-                <div class="md:hidden">
-                    <button id="mobile-menu-button" class="text-white focus:outline-none">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 6h16M4 12h16M4 18h16"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div id="mobile-menu" class="md:hidden hidden px-4 pb-4">
-            <a href="./" class="block py-2 text-gray-300 hover:text-white">Αρχική</a>
-            <a href="#" class="block py-2 text-gray-300 hover:text-white">Projects</a>
-            <a href="./contact" class="block py-2 text-gray-300 hover:text-white">Ομάδα</a>
-            <a href="./about" class="block py-2 text-gray-300 hover:text-white">Σχετικά</a>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="pt-24 pb-16 px-6 sm:px-10 max-w-7xl mx-auto">
-        <h1 class="text-4xl font-bold text-purple-400 mb-10 text-center">Projects</h1>
-
-        <!-- Search Bar -->
-        <div class="mb-8 max-w-md mx-auto">
-            <input type="text" id="searchInput" placeholder="Αναζήτηση Project..."
-                class="w-full px-4 py-2 rounded-lg border border-gray-600 bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500" />
-        </div>
-
-        <!-- Filters -->
-        <div class="mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="filters">
-            <select id="filter-education" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600">
-                <option value="">Εκπαιδευτικό Επίπεδο</option>
-                @foreach ($projects->pluck('education_level')->unique()->filter()->sort() as $level)
-                <option value="{{ strtolower($level) }}">{{ $level }}</option>
-                @endforeach
-            </select>
-            <select id="filter-class" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600">
-                <option value="">Τάξη</option>
-                @foreach ($projects->pluck('class_level')->unique()->filter()->sort() as $class)
-                <option value="{{ strtolower($class) }}">{{ $class }}</option>
-                @endforeach
-            </select>
-            <select id="filter-year" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600">
-                <option value="">Έτος</option>
-                @foreach ($projects->pluck('year')->unique()->filter()->sortDesc() as $year)
-                <option value="{{ strtolower($year) }}">{{ $year }}</option>
-                @endforeach
-            </select>
-            <select id="filter-type" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg border border-gray-600">
-                <option value="">Τύπος Project</option>
-                @foreach ($projects->pluck('project_type')->unique()->filter()->sort() as $type)
-                <option value="{{ strtolower($type) }}">{{ $type }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <!-- Projects Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="projectsGrid">
-            @foreach ($projects as $project)
-            <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden flex flex-col project-card"
-                data-title="{{ strtolower($project->title) }}"
-                data-education="{{ strtolower($project->education_level) }}"
-                data-class="{{ strtolower($project->class_level) }}"
-                data-year="{{ strtolower($project->year) }}"
-                data-type="{{ strtolower($project->project_type) }}">
-
-                @if ($project->thumbnail)
-                <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="Thumbnail"
-                    class="w-full h-48 object-cover">
-                @else
-                <div class="w-full h-48 bg-gray-700 flex items-center justify-center text-gray-400">Χωρίς εικόνα</div>
-                @endif
-
-                <div class="p-5 flex flex-col flex-grow">
-                    <h2 class="text-2xl font-semibold text-purple-300 mb-2">{{ $project->title }}</h2>
-                    <p class="text-gray-300 mb-4">{{ $project->short_description }}</p>
-
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        @if($project->education_level)
-                        <span class="bg-purple-600 text-white text-xs px-3 py-1 rounded-full shadow-md">{{ $project->education_level }}</span>
-                        @endif
-                        @if($project->class_level)
-                        <span class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-full shadow-md">{{ $project->class_level }}</span>
-                        @endif
-                        @if($project->year)
-                        <span class="bg-pink-600 text-white text-xs px-3 py-1 rounded-full shadow-md">{{ $project->year }}</span>
-                        @endif
-                        @if($project->project_type)
-                        <span class="bg-green-600 text-white text-xs px-3 py-1 rounded-full shadow-md">{{ $project->project_type }}</span>
-                        @endif
-                    </div>
-
-                    <a href="{{ route('projects.show', $project) }}"
-                        class="text-purple-400 hover:underline font-semibold mt-auto">Δείτε Περισσότερα →</a>
-                </div>
-            </div>
+<div class="mt-4 mb-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+    @foreach ([
+        'education' => ['Εκπαιδευτικό Επίπεδο', 'education_level'],
+        'class' => ['Τάξη', 'class_level'],
+        'year' => ['Έτος', 'year'],
+        'type' => ['Τύπος Project', 'project_type'],
+    ] as $key => [$label, $column])
+        <select data-filter="{{ $key }}" aria-label="{{ $label }}" class="w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-sm">
+            <option value="">{{ $label }}</option>
+            @php
+                $values = $projects->pluck($column)->unique()->filter();
+                $values = $key === 'year' ? $values->sortDesc() : $values->sort();
+            @endphp
+            @foreach ($values as $value)
+                <option value="{{ $value }}">{{ $value }}</option>
             @endforeach
-        </div>
+        </select>
+    @endforeach
+</div>
 
-        <!-- Pagination -->
-        <div id="pagination" class="flex justify-center mt-8 space-x-2"></div>
-    </main>
+<p id="count" class="mb-4 text-sm text-slate-400" aria-live="polite"></p>
 
-    <script>
-        document.getElementById('mobile-menu-button').addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-        });
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @foreach ($projects as $project)
+        <a href="{{ route('projects.show', $project) }}"
+           class="project-card group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900 hover:border-purple-500 hover:-translate-y-1 transition"
+           data-search="{{ $project->title }} {{ $project->author_name }} {{ $project->author_last_name }}"
+           data-education="{{ $project->education_level }}" data-class="{{ $project->class_level }}"
+           data-year="{{ $project->year }}" data-type="{{ $project->project_type }}">
+            @if ($project->thumbnail)
+                <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="" loading="lazy" class="w-full aspect-video object-cover">
+            @else
+                <div class="w-full aspect-video bg-slate-800 grid place-items-center text-slate-500">Χωρίς εικόνα</div>
+            @endif
+            <div class="flex flex-col flex-1 p-5">
+                <h2 class="text-xl font-semibold group-hover:text-purple-300 break-words">{{ $project->title }}</h2>
+                @if ($project->author_name)
+                    <p class="mt-1 text-sm text-purple-300">{{ $project->author_name }}</p>
+                @endif
+                <p class="mt-3 mb-4 text-slate-400 text-sm line-clamp-3">{{ $project->short_description }}</p>
+                <div class="mt-auto">@include('partials.tags')</div>
+            </div>
+        </a>
+    @endforeach
+</div>
 
-        const projectsPerPage = 12;
-        let currentPage = 1;
+<p id="empty" class="hidden py-16 text-center text-slate-400">Δεν βρέθηκαν projects.</p>
+<div id="pagination" class="flex flex-wrap justify-center gap-2 mt-10"></div>
+@endsection
 
-        const searchInput = document.getElementById('searchInput');
-        const projectCards = Array.from(document.querySelectorAll('.project-card'));
-        const paginationContainer = document.getElementById('pagination');
+@push('scripts')
+<script>
+    const perPage = 12;
+    const cards = [...document.querySelectorAll('.project-card')];
+    const search = document.getElementById('searchInput');
+    const filters = [...document.querySelectorAll('[data-filter]')];
+    const pagination = document.getElementById('pagination');
 
-        const filters = {
-            education: document.getElementById('filter-education'),
-            class: document.getElementById('filter-class'),
-            year: document.getElementById('filter-year'),
-            type: document.getElementById('filter-type'),
-        };
+    // Αναζήτηση χωρίς διάκριση κεφαλαίων και τόνων
+    const normalize = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ').trim();
 
-        let filteredProjects = projectCards;
+    function show(page = 1) {
+        const words = normalize(search.value).split(/\s+/);
+        const matches = cards.filter(card =>
+            words.every(w => normalize(card.dataset.search).includes(w)) &&
+            filters.every(f => !f.value || card.dataset[f.dataset.filter] === f.value));
+        const pages = Math.ceil(matches.length / perPage);
 
-        function displayProjects(page = 1, filtered = null) {
-            const projects = filtered || filteredProjects;
-            const totalPages = Math.ceil(projects.length / projectsPerPage);
-            currentPage = Math.min(page, totalPages) || 1;
+        cards.forEach(card => card.style.display = 'none');
+        matches.slice((page - 1) * perPage, page * perPage).forEach(card => card.style.display = '');
 
-            projectCards.forEach(card => card.style.display = 'none');
+        document.getElementById('count').textContent = `${matches.length} αποτελέσματα`;
+        document.getElementById('empty').classList.toggle('hidden', matches.length > 0);
 
-            const start = (currentPage - 1) * projectsPerPage;
-            const end = start + projectsPerPage;
-            projects.slice(start, end).forEach(card => card.style.display = 'flex');
-
-            renderPagination(totalPages);
+        pagination.innerHTML = '';
+        for (let i = 1; pages > 1 && i <= pages; i++) {
+            const button = document.createElement('button');
+            button.textContent = i;
+            button.className = 'w-10 h-10 rounded-lg ' + (i === page ? 'bg-purple-600' : 'bg-slate-800 hover:bg-slate-700');
+            button.onclick = () => { show(i); scrollTo({ top: 0 }); };
+            pagination.appendChild(button);
         }
+    }
 
-        function renderPagination(totalPages) {
-            paginationContainer.innerHTML = '';
-            if (totalPages <= 1) return;
-
-            for (let i = 1; i <= totalPages; i++) {
-                const btn = document.createElement('button');
-                btn.textContent = i;
-                btn.className = `px-3 py-1 rounded ${
-                    i === currentPage ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`;
-                btn.addEventListener('click', () => displayProjects(i));
-                paginationContainer.appendChild(btn);
-            }
-        }
-
-        function applyFilters() {
-            const query = searchInput.value.trim().toLowerCase();
-            const education = filters.education.value;
-            const classLevel = filters.class.value;
-            const year = filters.year.value;
-            const type = filters.type.value;
-
-            filteredProjects = projectCards.filter(card => {
-                const matchesQuery = card.dataset.title.includes(query);
-                const matchesEducation = !education || card.dataset.education === education;
-                const matchesClass = !classLevel || card.dataset.class === classLevel;
-                const matchesYear = !year || card.dataset.year === year;
-                const matchesType = !type || card.dataset.type === type;
-
-                return matchesQuery && matchesEducation && matchesClass && matchesYear && matchesType;
-            });
-
-            displayProjects(1, filteredProjects);
-        }
-
-        Object.values(filters).forEach(filter => {
-            filter.addEventListener('change', applyFilters);
-        });
-
-        searchInput.addEventListener('input', applyFilters);
-
-        displayProjects();
-
-        // Scroll-based progress & animation
-        const scrollLine = document.getElementById('scroll-line');
-        const progressLine = document.createElement('div');
-        progressLine.style.position = 'absolute';
-        progressLine.style.left = '0';
-        progressLine.style.top = '0';
-        progressLine.style.width = '100%';
-        progressLine.style.background = 'white';
-        progressLine.style.opacity = '0.3';
-        progressLine.style.height = '0%';
-        scrollLine.appendChild(progressLine);
-
-        function updateScrollLine() {
-            const scrollTop = window.scrollY;
-            const docHeight = document.body.scrollHeight - window.innerHeight;
-            const scrollPercent = (scrollTop / docHeight) * 100;
-            progressLine.style.height = `${scrollPercent}%`;
-
-            if (scrollPercent > 1) {
-                scrollLine.classList.add('pulse');
-            } else {
-                scrollLine.classList.remove('pulse');
-            }
-        }
-
-        window.addEventListener('scroll', updateScrollLine);
-        updateScrollLine();
-    </script>
-</body>
-
-</html>
+    search.addEventListener('input', () => show());
+    filters.forEach(f => f.addEventListener('change', () => show()));
+    show();
+</script>
+@endpush
