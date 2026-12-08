@@ -1,15 +1,19 @@
 #!/bin/bash
+set -e
 
-# Αναμονή για να ξεκινήσει η βάση δεδομένων
-echo "Waiting for database..."
-sleep 10
+cd /var/www/html
 
-# Εκτέλεση των Laravel migrations & seeding
+# Η βάση είναι ήδη έτοιμη λόγω του healthcheck στο docker-compose
+mkdir -p storage/app/public storage/app/private
+
+echo "Running migrations..."
 php artisan migrate --force
 
 echo "Seeding database..."
-php artisan db:seed --force
+php artisan db:seed --force || echo "WARNING: seeding failed, continuing."
 
+# Μετά τις εντολές artisan, που τρέχουν ως root
+chown -R www-data:www-data storage bootstrap/cache
 
 # Εκκίνηση Apache
 exec apache2-foreground

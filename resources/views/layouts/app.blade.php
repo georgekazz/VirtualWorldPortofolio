@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="el" class="scroll-smooth">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +9,21 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { font-family: 'Instrument Sans', sans-serif; }</style>
+    <style>
+        body {
+            font-family: 'Instrument Sans', sans-serif;
+        }
+    </style>
     @stack('head')
 </head>
+
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
-    <canvas id="bg" class="fixed inset-0 w-full h-full -z-10 opacity-40 pointer-events-none" aria-hidden="true"></canvas>
+    @hasSection('background')
+        @yield('background')
+    @else
+        <canvas id="bg" class="fixed inset-0 w-full h-full -z-10 opacity-40 pointer-events-none"
+            aria-hidden="true"></canvas>
+    @endif
 
     @php
         $nav = [
@@ -25,23 +36,29 @@
 
     <header class="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 backdrop-blur">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="text-lg font-bold hover:text-purple-400 transition">AR<span class="text-purple-400">_edutainment</span></a>
+            <a href="{{ route('home') }}" class="text-lg font-bold hover:text-purple-400 transition">AR<span
+                    class="text-purple-400">_edutainment</span></a>
 
             <nav class="hidden md:flex gap-1">
                 @foreach ($nav as [$label, $name, $pattern])
                     <a href="{{ route($name) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif
-                       class="px-4 py-2 rounded-full text-sm font-medium transition {{ request()->routeIs($pattern) ? 'bg-purple-600 text-white' : 'text-slate-300 hover:bg-white/10' }}">{{ $label }}</a>
+                        class="px-4 py-2 rounded-full text-sm font-medium transition {{ request()->routeIs($pattern) ? 'bg-purple-600 text-white' : 'text-slate-300 hover:bg-white/10' }}">{{ $label }}</a>
                 @endforeach
             </nav>
 
-            <button id="menu-button" type="button" class="md:hidden p-2 rounded-lg hover:bg-white/10" aria-label="Μενού" aria-expanded="false" aria-controls="mobile-menu">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <button id="menu-button" type="button" class="md:hidden p-2 rounded-lg hover:bg-white/10" aria-label="Μενού"
+                aria-expanded="false" aria-controls="mobile-menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                    stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
             </button>
         </div>
 
         <nav id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-1">
             @foreach ($nav as [$label, $name, $pattern])
-                <a href="{{ route($name) }}" class="block px-4 py-3 rounded-lg {{ request()->routeIs($pattern) ? 'bg-purple-600' : 'text-slate-300 hover:bg-white/10' }}">{{ $label }}</a>
+                <a href="{{ route($name) }}"
+                    class="block px-4 py-3 rounded-lg {{ request()->routeIs($pattern) ? 'bg-purple-600' : 'text-slate-300 hover:bg-white/10' }}">{{ $label }}</a>
             @endforeach
         </nav>
     </header>
@@ -63,7 +80,9 @@
 
         // Ελαφρύ φόντο δικτύου (χωρίς three.js)
         (() => {
-            const canvas = document.getElementById('bg'), ctx = canvas.getContext('2d');
+            const canvas = document.getElementById('bg');
+            if (!canvas) return; // η σελίδα έχει δικό της φόντο
+            const ctx = canvas.getContext('2d');
             const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
             let w, h, nodes;
             function reset() {
@@ -97,4 +116,5 @@
     </script>
     @stack('scripts')
 </body>
+
 </html>

@@ -1,0 +1,11 @@
+.git
+.env
+vendor
+node_modules
+public/storage
+public/storage_old
+storage/app/public/*
+storage/app/private/*
+storage/logs/*
+storage-backup
+db-backup.sql
